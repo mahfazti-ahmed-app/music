@@ -120,6 +120,8 @@ main{flex:1;padding:0 12px calc(var(--nav-h) + var(--mini-h) + 26px)}
 .btn-ghost svg{width:15px;height:15px;fill:#c4b5fd}
 .header-actions{gap:6px}
 .brand h1{font-size:18px}
+.brand-text{min-width:0;overflow:hidden}
+.brand .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:132px}
 /* ---------- list ---------- */
 .list{display:flex;flex-direction:column;gap:6px;padding-top:4px}
 .row{
@@ -371,9 +373,9 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
       <div class="mark">
         <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h5V3h-7z"/></svg>
       </div>
-      <div>
+      <div class="brand-text">
         <h1 id="appName">موسيقى</h1>
-        <div class="sub" id="brandSub">بدون إعلانات · بيشتغل في الخلفية</div>
+        <div class="sub" id="brandSub">من غير إعلانات · من غير نت</div>
       </div>
       <div class="header-actions">
         <button class="btn-import btn-ghost" id="btnImportFiles" title="من ملفات التليفون">
