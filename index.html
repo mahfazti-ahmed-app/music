@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>موسيقى</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -107,6 +107,19 @@ header{
 
 main{flex:1;padding:0 12px calc(var(--nav-h) + var(--mini-h) + 26px)}
 
+
+.btn-ghost{
+  background:rgba(255,255,255,.07);
+  border:1px solid var(--line);
+  box-shadow:none;
+  color:var(--txt);
+  font-weight:600;
+  padding:9px 11px;
+  font-size:12.5px;
+}
+.btn-ghost svg{width:15px;height:15px;fill:#c4b5fd}
+.header-actions{gap:6px}
+.brand h1{font-size:18px}
 /* ---------- list ---------- */
 .list{display:flex;flex-direction:column;gap:6px;padding-top:4px}
 .row{
@@ -363,6 +376,10 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
         <div class="sub" id="brandSub">بدون إعلانات · بيشتغل في الخلفية</div>
       </div>
       <div class="header-actions">
+        <button class="btn-import btn-ghost" id="btnImportFiles" title="من ملفات التليفون">
+          <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>
+          الملفات
+        </button>
         <button class="btn-import" id="btnImportTop">
           <svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zM5 18h14v3H5z"/></svg>
           استيراد
@@ -393,10 +410,14 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
           <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h5V3h-7z"/></svg>
         </div>
         <h3>مفيش أغاني لسه</h3>
-        <p>اضغط «استيراد» واختار الأغاني اللي على تليفونك. هتتحفظ جوه التطبيق وتشتغل من غير نت، ومش هتحتاج تختارها تاني.</p>
+        <p>اختار أغانيك مرة واحدة. هتتحفظ جوه التطبيق وتشتغل من غير نت، ومش هتحتاج تختارها تاني.</p>
         <button class="btn-import" id="btnImportEmpty">
           <svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zM5 18h14v3H5z"/></svg>
           استيراد أغاني
+        </button>
+        <button class="act" id="btnImportEmptyAny" style="max-width:290px;margin:10px auto 0">
+          <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>
+          من ملفات التليفون (الموسيقى / التنزيلات)
         </button>
       </div>
     </section>
@@ -461,6 +482,10 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
         <button class="act" id="btnImportSet">
           <svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zM5 18h14v3H5z"/></svg>
           استيراد أغاني جديدة
+        </button>
+        <button class="act" id="btnImportSetAny">
+          <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>
+          استيراد من ملفات التليفون
         </button>
         <button class="act danger" id="btnWipe">
           <svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9z"/></svg>
@@ -556,6 +581,7 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
   <div class="p-foot">
     <button class="chip" id="pSleep">🌙 مؤقت النوم</button>
     <button class="chip" id="pRepeatLbl">🔁 بدون تكرار</button>
+    <button class="chip" id="pQueue">🎶 قائمة التشغيل</button>
   </div>
 </div>
 
@@ -579,7 +605,8 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
 
 <div id="toast"></div>
 
-<input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.mp4,.3gp" multiple class="hide">
+<input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.amr,.mka" multiple class="hide">
+<input type="file" id="fileInputAny" multiple class="hide">
 <script>
 /* =========================================================
    موسيقى — music player for the phone, no ads, no network
@@ -1057,7 +1084,9 @@ function setImp(frac, name) {
 
 async function handleFiles(fileList) {
   const arr = Array.from(fileList || []).filter(f =>
-    /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|wma|mp4|3gp|amr|mka)$/i.test(f.name));
+    /^audio\//.test(f.type) ||
+    /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|wma|mp4|m4b|3gp|amr|mka|aiff|aif|alac)$/i.test(f.name) ||
+    !f.type);
   if (!arr.length) { toast('مفيش ملفات صوت في اللي اخترته'); return; }
   $('#importing').classList.add('show');
   setImp(0, '');
@@ -1402,6 +1431,13 @@ $('#btnImportTop').onclick = () => $('#fileInput').click();
 $('#btnImportEmpty').onclick = () => $('#fileInput').click();
 $('#btnImportSet').onclick = () => $('#fileInput').click();
 $('#fileInput').onchange = (e) => { handleFiles(e.target.files); e.target.value = ''; };
+
+/* the plain file browser: no accept attribute, so Android shows its own file
+   manager where he can browse the Music / Download folders */
+$('#btnImportFiles').onclick = () => $('#fileInputAny').click();
+$('#btnImportEmptyAny').onclick = () => $('#fileInputAny').click();
+$('#btnImportSetAny').onclick = () => $('#fileInputAny').click();
+$('#fileInputAny').onchange = (e) => { handleFiles(e.target.files); e.target.value = ''; };
 
 $('#q').oninput = (e) => {
   state.query = e.target.value || '';
