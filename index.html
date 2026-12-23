@@ -378,12 +378,8 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
         <div class="sub" id="brandSub">من غير إعلانات · من غير نت</div>
       </div>
       <div class="header-actions">
-        <button class="btn-import btn-ghost" id="btnImportFiles" title="من ملفات التليفون">
-          <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>
-          الملفات
-        </button>
         <button class="btn-import" id="btnImportTop">
-          <svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zM5 18h14v3H5z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>
           استيراد
         </button>
       </div>
@@ -412,14 +408,10 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
           <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h5V3h-7z"/></svg>
         </div>
         <h3>مفيش أغاني لسه</h3>
-        <p>اختار أغانيك مرة واحدة. هتتحفظ جوه التطبيق وتشتغل من غير نت، ومش هتحتاج تختارها تاني.</p>
+        <p>هيفتحلك ملفات التليفون. ادخل على مجلد <b>Music</b> أو <b>Download</b> واختار أغانيك. هتتحفظ جوه التطبيق وتشتغل من غير نت.</p>
         <button class="btn-import" id="btnImportEmpty">
-          <svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zM5 18h14v3H5z"/></svg>
-          استيراد أغاني
-        </button>
-        <button class="act" id="btnImportEmptyAny" style="max-width:290px;margin:10px auto 0">
           <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>
-          من ملفات التليفون (الموسيقى / التنزيلات)
+          استيراد من ملفات التليفون
         </button>
       </div>
     </section>
@@ -458,6 +450,7 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
     <section id="view-set" class="hide">
       <div class="card">
         <h2><svg viewBox="0 0 24 24"><path d="M4 5h16v3H4V5zm0 5.5h16v3H4v-3zM4 16h10v3H4v-3z"/></svg> المساحة والتخزين</h2>
+        <div class="stat"><span>إصدار التطبيق</span><span class="v" id="sVer">1.3</span></div>
         <div class="stat"><span>عدد الأغاني</span><span class="v" id="sCount">0</span></div>
         <div class="stat"><span>حجم الموسيقى</span><span class="v" id="sUsed">0 ميجا</span></div>
         <div class="stat"><span>المتاح للتخزين</span><span class="v" id="sQuota">—</span></div>
@@ -482,13 +475,10 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
       <div class="card">
         <h2><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 14H7L6 7zm3-4h6l1 2H8l1-2z"/></svg> إدارة المكتبة</h2>
         <button class="act" id="btnImportSet">
-          <svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zM5 18h14v3H5z"/></svg>
-          استيراد أغاني جديدة
-        </button>
-        <button class="act" id="btnImportSetAny">
           <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>
-          استيراد من ملفات التليفون
+          استيراد أغاني من ملفات التليفون
         </button>
+        <p class="note">هيفتحلك مدير ملفات التليفون، تدخل على مجلد Music أو Download وتختار الأغاني.</p>
         <button class="act danger" id="btnWipe">
           <svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9z"/></svg>
           مسح كل الأغاني
@@ -496,9 +486,14 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
         <p class="note">مهم: الأغاني محفوظة في ذاكرة Chrome على تليفونك. لو مسحت بيانات الموقع أو شلت التطبيق، الأغاني هتتمسح ومحتاج تستوردها تاني. متعملش «مسح بيانات الموقع» للتطبيق ده.</p>
       </div>
 
+      <div class="card">
+        <h2><svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 00-2.2 1l-6.1-3.3a3.4 3.4 0 000-1.4L15.8 9A3 3 0 1015 7.2l-6.1 3.1a3 3 0 100 3.4L15 16.8A3 3 0 1018 16z"/></svg> إضافة أغنية بالمشاركة</h2>
+        <p class="note" style="margin:0">لو نزّلت أغنية من أي تطبيق أو من المتصفح: دوس <b>مشاركة</b> واختار <b>موسيقى</b> من القائمة، والأغنية هتنزل في المكتبة على طول من غير ما تختار من أي مكان. لازم يكون التطبيق مثبّت على الشاشة.</p>
+      </div>
+
       <div class="about">
         <div id="aboutName">موسيقى</div>
-        <div>الإصدار <span id="aboutVer">1.0</span> · من غير إعلانات · من غير إنترنت</div>
+        <div>الإصدار <span id="aboutVer">1.3</span> · من غير إعلانات · من غير إنترنت</div>
         <div>بيشتغل على تليفونك بس. مفيش حاجة بتطلع من جهازك.</div>
       </div>
     </section>
@@ -607,15 +602,14 @@ nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;backgroun
 
 <div id="toast"></div>
 
-<input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.amr,.mka" multiple class="hide">
-<input type="file" id="fileInputAny" multiple class="hide">
+<input type="file" id="fileInput" multiple class="hide">
 <script>
 /* =========================================================
    موسيقى — music player for the phone, no ads, no network
    Working title lives in APP_NAME / manifest / <title>.
    ========================================================= */
 const APP_NAME = 'موسيقى';
-const APP_VER  = '1.0';
+const APP_VER  = '1.3';
 const DB_NAME  = 'musicdb';
 const DB_VER   = 1;
 
@@ -1433,13 +1427,8 @@ $('#btnImportTop').onclick = () => $('#fileInput').click();
 $('#btnImportEmpty').onclick = () => $('#fileInput').click();
 $('#btnImportSet').onclick = () => $('#fileInput').click();
 $('#fileInput').onchange = (e) => { handleFiles(e.target.files); e.target.value = ''; };
-
-/* the plain file browser: no accept attribute, so Android shows its own file
-   manager where he can browse the Music / Download folders */
-$('#btnImportFiles').onclick = () => $('#fileInputAny').click();
-$('#btnImportEmptyAny').onclick = () => $('#fileInputAny').click();
-$('#btnImportSetAny').onclick = () => $('#fileInputAny').click();
-$('#fileInputAny').onchange = (e) => { handleFiles(e.target.files); e.target.value = ''; };
+/* The only picker in the app: no accept attribute at all, so Android opens its
+   own file manager (Music / Download folders) instead of the photo picker. */
 
 $('#q').oninput = (e) => {
   state.query = e.target.value || '';
@@ -1589,11 +1578,36 @@ window.addEventListener('popstate', () => {
   history.pushState({ root: 1 }, '');
 });
 
+/* ---------------- files shared into the app ---------------- */
+async function importShared() {
+  if (!('caches' in window)) return;
+  try {
+    const cache = await caches.open('share-inbox');
+    const keys = await cache.keys();
+    if (!keys.length) return;
+    const files = [];
+    for (const req of keys) {
+      const res = await cache.match(req);
+      if (!res) continue;
+      const blob = await res.blob();
+      let name = 'shared.mp3';
+      try { name = decodeURIComponent(req.url.split('/').pop()) || name; } catch (e) {}
+      files.push(new File([blob], name, { type: res.headers.get('content-type') || blob.type || 'audio/mpeg' }));
+      await cache.delete(req);
+    }
+    if (files.length) {
+      toast('بستورد ' + files.length + ' أغنية اتبعتت للتطبيق');
+      await handleFiles(files);
+    }
+  } catch (e) {}
+}
+
 /* ---------------- init ---------------- */
 (async function init() {
   $('#appName').textContent = APP_NAME;
   $('#aboutName').textContent = APP_NAME;
   $('#aboutVer').textContent = APP_VER;
+  const verEl = $('#sVer'); if (verEl) verEl.textContent = APP_VER;
   document.title = APP_NAME;
   try {
     await openDB();
@@ -1610,6 +1624,10 @@ window.addEventListener('popstate', () => {
   if ('serviceWorker' in navigator) {
     try { await navigator.serviceWorker.register('sw.js'); } catch (e) {}
   }
+  if (location.search.indexOf('shared') > -1) {
+    try { history.replaceState({ root: 1 }, '', './'); } catch (e) {}
+  }
+  importShared();
 })();
 </script>
 </body>
