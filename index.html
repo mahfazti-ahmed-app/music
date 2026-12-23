@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0a0817">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>موسيقى</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#07060f;
+  --bg2:#100d24;
+  --card:rgba(255,255,255,.055);
+  --card2:rgba(255,255,255,.085);
+  --line:rgba(255,255,255,.09);
+  --txt:#f3f1fa;
+  --dim:#9d99b8;
+  --acc:#8b5cf6;
+  --acc2:#e879f9;
+  --pink:#f472b6;
+  --ok:#34d399;
+  --red:#fb7185;
+  --nav-h:64px;
+  --mini-h:66px;
+}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,sans-serif;
+  background:var(--bg);
+  color:var(--txt);
+  overscroll-behavior-y:none;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(120% 60% at 85% -5%, rgba(139,92,246,.30), transparent 60%),
+    radial-gradient(90% 55% at 10% 5%, rgba(232,121,249,.16), transparent 60%),
+    radial-gradient(100% 70% at 50% 105%, rgba(99,102,241,.18), transparent 65%),
+    linear-gradient(180deg,#0a0817 0%, #07060f 55%, #05040b 100%);
+}
+button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input{font-family:inherit}
+.hide{display:none !important}
+
+/* ---------- app shell ---------- */
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;position:relative}
+header{
+  position:sticky;top:0;z-index:30;
+  padding:calc(env(safe-area-inset-top) + 14px) 16px 10px;
+  background:linear-gradient(180deg, rgba(7,6,15,.96) 60%, rgba(7,6,15,.72));
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{
+  width:38px;height:38px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(140deg,var(--acc),var(--acc2));
+  display:grid;place-items:center;
+  box-shadow:0 8px 20px -8px rgba(139,92,246,.9), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.brand .mark svg{width:21px;height:21px;fill:#fff}
+.brand h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px}
+.brand .sub{font-size:11.5px;color:var(--dim);margin-top:1px}
+.header-actions{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.pill{
+  font-size:11.5px;color:var(--dim);border:1px solid var(--line);
+  background:var(--card);padding:6px 10px;border-radius:999px;white-space:nowrap;
+}
+.btn-import{
+  display:inline-flex;align-items:center;gap:7px;
+  background:linear-gradient(135deg,var(--acc),#a855f7 60%,var(--acc2));
+  color:#fff;font-weight:700;font-size:13.5px;
+  padding:10px 15px;border-radius:14px;
+  box-shadow:0 10px 22px -12px rgba(168,85,247,.95), inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .12s ease, filter .12s ease;
+}
+.btn-import:active{transform:scale(.96);filter:brightness(.95)}
+.btn-import svg{width:16px;height:16px;fill:#fff}
+
+.search-wrap{padding:8px 16px 2px}
+.search{
+  display:flex;align-items:center;gap:9px;
+  background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:10px 13px;
+}
+.search svg{width:16px;height:16px;fill:var(--dim);flex:0 0 auto}
+.search input{
+  flex:1;min-width:0;background:none;border:0;outline:none;color:var(--txt);
+  font-size:14px;
+}
+.search input::placeholder{color:#6f6b8a}
+
+.toolbar{display:flex;align-items:center;gap:8px;padding:10px 16px 6px}
+.toolbar .count{font-size:12px;color:var(--dim)}
+.toolbar .spacer{flex:1}
+.chip{
+  font-size:12px;color:var(--dim);border:1px solid var(--line);background:var(--card);
+  padding:6px 11px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;
+}
+.chip.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,rgba(139,92,246,.85),rgba(232,121,249,.8))}
+
+main{flex:1;padding:0 12px calc(var(--nav-h) + var(--mini-h) + 26px)}
+
+/* ---------- list ---------- */
+.list{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.row{
+  display:flex;align-items:center;gap:12px;
+  padding:9px 10px;border-radius:16px;
+  background:var(--card);border:1px solid transparent;
+  transition:background .15s ease, border-color .15s ease;
+  content-visibility:auto;contain-intrinsic-size:68px;
+}
+.row:active{background:var(--card2)}
+.row.playing{background:linear-gradient(90deg, rgba(139,92,246,.20), rgba(232,121,249,.10));border-color:rgba(139,92,246,.45)}
+.cover{
+  width:48px;height:48px;border-radius:12px;flex:0 0 auto;overflow:hidden;
+  background:linear-gradient(140deg,#2a2450,#1b1733);
+  display:grid;place-items:center;position:relative;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover svg{width:20px;height:20px;fill:rgba(255,255,255,.45)}
+.row .meta{flex:1;min-width:0}
+.row .t{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .a{font-size:12px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .dur{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.icon-btn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.icon-btn svg{width:18px;height:18px;fill:var(--dim)}
+.icon-btn.fav svg{fill:var(--pink)}
+.icon-btn:active{background:rgba(255,255,255,.08)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:14px}
+.bars i{width:3px;background:linear-gradient(180deg,var(--acc2),var(--acc));border-radius:2px;animation:eq .9s ease-in-out infinite}
+.bars i:nth-child(2){animation-delay:.18s}
+.bars i:nth-child(3){animation-delay:.36s}
+@keyframes eq{0%,100%{height:5px}50%{height:14px}}
+
+.empty{
+  margin:26px 8px;padding:34px 20px;text-align:center;
+  border:1.5px dashed rgba(255,255,255,.13);border-radius:22px;
+  background:rgba(255,255,255,.025);
+}
+.empty .big{
+  width:70px;height:70px;margin:0 auto 14px;border-radius:22px;
+  background:linear-gradient(140deg,rgba(139,92,246,.28),rgba(232,121,249,.20));
+  display:grid;place-items:center;
+}
+.empty .big svg{width:34px;height:34px;fill:#c4b5fd}
+.empty h3{margin:0 0 6px;font-size:16.5px}
+.empty p{margin:0 auto 18px;font-size:13px;color:var(--dim);line-height:1.65;max-width:290px}
+.empty .btn-import{font-size:14px;padding:12px 20px}
+
+/* ---------- mini player ---------- */
+#mini{
+  position:fixed;left:0;right:0;bottom:var(--nav-h);z-index:40;
+  margin:0 auto;max-width:560px;
+  padding:0 10px;
+  transform:translateY(140%);transition:transform .26s cubic-bezier(.22,1,.36,1);
+}
+#mini.show{transform:translateY(0)}
+.mini-inner{
+  display:flex;align-items:center;gap:11px;
+  height:var(--mini-h);
+  padding:0 10px 0 8px;
+  border-radius:18px;
+  background:linear-gradient(180deg, rgba(38,32,72,.96), rgba(22,18,45,.98));
+  border:1px solid rgba(255,255,255,.11);
+  box-shadow:0 16px 34px -18px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(18px);
+}
+.mini-inner .cover{width:46px;height:46px;border-radius:12px}
+.mini-inner .meta{flex:1;min-width:0}
+.mini-inner .t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-inner .a{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.mini-inner .play{
+  width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  box-shadow:0 8px 18px -10px rgba(232,121,249,.95);
+}
+.mini-inner .play svg{width:19px;height:19px;fill:#fff}
+.progress-line{position:absolute;left:10px;right:10px;bottom:0;height:2px;background:rgba(255,255,255,.10);border-radius:2px;overflow:hidden}
+.progress-line i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+
+/* ---------- nav ---------- */
+nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:45;
+  margin:0 auto;max-width:560px;
+  height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);
+  display:flex;align-items:center;
+  background:rgba(10,8,22,.94);
+  border-top:1px solid var(--line);
+  backdrop-filter:blur(18px);
+}
+nav button{
+  flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-size:10.5px;color:#77738f;
+}
+nav button svg{width:21px;height:21px;fill:currentColor}
+nav button.on{color:#fff}
+nav button.on svg{fill:url(#navgrad)}
+nav button.on::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--acc2)}
+
+/* ---------- full player ---------- */
+#player{
+  position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#100c22 0%,#0a0716 45%,#07060f 100%);
+  transform:translateY(100%);transition:transform .32s cubic-bezier(.22,1,.36,1);
+  padding:calc(env(safe-area-inset-top) + 10px) 22px calc(env(safe-area-inset-bottom) + 18px);
+  max-width:560px;margin:0 auto;
+}
+#player.open{transform:translateY(0)}
+#player .glow{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:.85}
+#player .glow::before{
+  content:"";position:absolute;left:50%;top:-8%;width:120%;height:52%;transform:translateX(-50%);
+  background:radial-gradient(closest-side, rgba(139,92,246,.45), transparent 75%);
+  filter:blur(18px);
+}
+.p-head{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.p-head .lbl{font-size:11.5px;color:var(--dim);letter-spacing:.4px}
+.p-close{width:38px;height:38px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.p-close svg{width:18px;height:18px;fill:#fff}
+.p-art{
+  position:relative;z-index:2;
+  width:min(74vw,290px);aspect-ratio:1;margin:22px auto 0;border-radius:26px;overflow:hidden;
+  background:linear-gradient(140deg,#2c2557,#171233);
+  display:grid;place-items:center;
+  box-shadow:0 34px 60px -30px rgba(0,0,0,.95), inset 0 0 0 1px rgba(255,255,255,.10);
+}
+.p-art img{width:100%;height:100%;object-fit:cover}
+.p-art svg{width:64px;height:64px;fill:rgba(255,255,255,.30)}
+.p-info{position:relative;z-index:2;margin-top:24px;text-align:center}
+.p-info .t{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-info .a{font-size:13px;color:var(--dim);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seek{position:relative;z-index:2;margin-top:20px}
+.seek input[type=range]{width:100%;-webkit-appearance:none;appearance:none;background:transparent;height:22px;display:block}
+.seek input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:rgba(255,255,255,.14)}
+.seek input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+  background:#fff;margin-top:-5.5px;box-shadow:0 2px 8px rgba(0,0,0,.5);
+}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;margin-top:-2px}
+.controls{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.controls .side{width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
+.controls .side svg{width:22px;height:22px;fill:var(--dim)}
+.controls .side.on svg{fill:var(--acc2)}
+.controls .skip{width:54px;height:54px;display:grid;place-items:center}
+.controls .skip svg{width:34px;height:34px;fill:#fff}
+.controls .play{
+  width:72px;height:72px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--acc),#a855f7 55%,var(--acc2));
+  box-shadow:0 18px 34px -16px rgba(168,85,247,.95), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.controls .play svg{width:30px;height:30px;fill:#fff}
+.p-foot{position:relative;z-index:2;margin-top:auto;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.p-foot .chip{background:rgba(255,255,255,.07)}
+
+/* ---------- sheet ---------- */
+#sheet{position:fixed;inset:0;z-index:80;display:none}
+#sheet.open{display:block}
+#sheet .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+#sheet .panel{
+  position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;
+  background:#14112a;border-radius:22px 22px 0 0;padding:16px 14px calc(env(safe-area-inset-bottom) + 16px);
+  border-top:1px solid rgba(255,255,255,.10);
+  animation:up .22s ease;
+}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:translateY(0);opacity:1}}
+#sheet .grab{width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.2);margin:0 auto 12px}
+#sheet .s-title{font-size:13px;color:var(--dim);margin:0 6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheet .item{
+  display:flex;align-items:center;gap:12px;padding:14px 12px;border-radius:14px;font-size:14.5px;
+}
+#sheet .item:active{background:rgba(255,255,255,.07)}
+#sheet .item svg{width:19px;height:19px;fill:var(--dim)}
+#sheet .item.danger{color:var(--red)}
+#sheet .item.danger svg{fill:var(--red)}
+
+/* ---------- settings ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h2 svg{width:17px;height:17px;fill:#c4b5fd}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:9px 0;font-size:13.5px;border-bottom:1px solid rgba(255,255,255,.055)}
+.stat:last-child{border-bottom:0}
+.stat .v{color:var(--dim);font-variant-numeric:tabular-nums}
+.bar{height:7px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s ease}
+.note{font-size:12px;color:var(--dim);line-height:1.75;margin:8px 0 0}
+.act{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  padding:13px;border-radius:14px;font-size:14px;font-weight:600;
+  background:var(--card2);border:1px solid var(--line);margin-top:10px;
+}
+.act:active{background:rgba(255,255,255,.12)}
+.act.danger{color:var(--red);border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.10)}
+.act svg{width:17px;height:17px;fill:currentColor}
+.about{text-align:center;font-size:11.5px;color:#5f5b78;line-height:1.8;padding:12px 0 4px}
+
+/* ---------- toast / progress ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--mini-h) + 18px);transform:translate(-50%,20px);
+  z-index:120;background:rgba(28,24,54,.97);border:1px solid rgba(255,255,255,.14);
+  color:#fff;font-size:13px;padding:11px 18px;border-radius:14px;
+  box-shadow:0 14px 30px -14px #000;opacity:0;pointer-events:none;transition:all .22s ease;
+  max-width:88vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#importing{
+  position:fixed;inset:0;z-index:110;display:none;place-items:center;
+  background:rgba(4,3,10,.82);backdrop-filter:blur(6px);
+}
+#importing.show{display:grid}
+.imp-card{width:min(84vw,320px);background:#14112a;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:22px;text-align:center}
+.imp-card .t{font-size:14.5px;font-weight:600;margin-bottom:4px}
+.imp-card .s{font-size:12px;color:var(--dim);margin-bottom:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imp-card .bar{margin:0 0 10px}
+.imp-card .pct{font-size:12px;color:var(--dim)}
+
+/* ---------- selection ---------- */
+#selbar{
+  position:fixed;left:0;right:0;bottom:var(--nav-h);z-index:44;margin:0 auto;max-width:560px;
+  display:none;align-items:center;gap:7px;padding:10px 12px;
+  background:rgba(20,17,42,.98);border-top:1px solid var(--line);
+  backdrop-filter:blur(16px);
+}
+#selbar.show{display:flex}
+#selbar .selcount{font-size:12px;color:var(--dim);margin-inline-end:auto;white-space:nowrap}
+#selbar button{font-size:12.5px;font-weight:600;padding:9px 12px;border-radius:11px;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
+#selbar button:active{background:rgba(255,255,255,.14)}
+.row .checkmark{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.30);flex:0 0 auto;display:grid;place-items:center}
+.row.sel .checkmark{background:var(--acc);border-color:var(--acc)}
+.row.sel .checkmark::after{content:"\2713";font-size:12px;color:#fff;line-height:1}
+.row.sel{background:linear-gradient(90deg,rgba(139,92,246,.26),rgba(232,121,249,.13));border-color:rgba(139,92,246,.55)}
+.sheet-input{
+  width:100%;padding:13px 14px;border-radius:13px;font-size:15px;
+  background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--txt);outline:none;
+}
+.sheet-input:focus{border-color:rgba(139,92,246,.7)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="navgrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#f0abfc"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h5V3h-7z"/></svg>
+      </div>
+      <div>
+        <h1 id="appName">موسيقى</h1>
+        <div class="sub" id="brandSub">بدون إعلانات · بيشتغل في الخلفية</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-import" id="btnImportTop">
+          <svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zM5 18h14v3H5z"/></svg>
+          استيراد
+        </button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <div class="search">
+        <svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 105.3 14l4.4 4.4 1.4-1.4-4.4-4.4A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/></svg>
+        <input id="q" type="search" placeholder="دوّر على أغنية أو مطرب" autocomplete="off">
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <span class="count" id="countLbl">0 أغنية</span>
+    <span class="spacer"></span>
+    <button class="chip" id="btnSort">الأحدث</button>
+    <button class="chip" id="btnSelect">تحديد</button>
+    <button class="chip" id="btnPlayAll">▶ تشغيل الكل</button>
+  </div>
+
+  <main>
+    <section id="view-lib">
+      <div class="list" id="list"></div>
+      <div class="empty" id="emptyLib">
+        <div class="big">
+          <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h5V3h-7z"/></svg>
+        </div>
+        <h3>مفيش أغاني لسه</h3>
+        <p>اضغط «استيراد» واختار الأغاني اللي على تليفونك. هتتحفظ جوه التطبيق وتشتغل من غير نت، ومش هتحتاج تختارها تاني.</p>
+        <button class="btn-import" id="btnImportEmpty">
+          <svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zM5 18h14v3H5z"/></svg>
+          استيراد أغاني
+        </button>
+      </div>
+    </section>
+
+    <section id="view-lists" class="hide">
+      <div class="list" id="listsList"></div>
+      <button class="act" id="btnNewList" style="margin-top:12px">
+        <svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+        قائمة جديدة
+      </button>
+      <div class="empty" id="emptyLists">
+        <div class="big"><svg viewBox="0 0 24 24"><path d="M4 5h11v2H4V5zm0 5h11v2H4v-2zm0 5h7v2H4v-2zm13-9v8.2a2.8 2.8 0 101.5 2.5V6h2V3h-3.5z"/></svg></div>
+        <h3>مفيش قوائم</h3>
+        <p>اعمل قائمة بأغانيك اللي بتحبها، أو حدد أغاني من المكتبة وضيفها لقائمة.</p>
+      </div>
+    </section>
+
+    <section id="view-list" class="hide">
+      <div class="list" id="listSongs"></div>
+      <div class="empty" id="emptyList">
+        <div class="big"><svg viewBox="0 0 24 24"><path d="M4 5h11v2H4V5zm0 5h11v2H4v-2zm0 5h7v2H4v-2zm13-9v8.2a2.8 2.8 0 101.5 2.5V6h2V3h-3.5z"/></svg></div>
+        <h3>القائمة فاضية</h3>
+        <p>من المكتبة، اضغط «تحديد»، اختار الأغاني، وبعدين «إضافة لقائمة».</p>
+      </div>
+    </section>
+
+    <section id="view-fav" class="hide">
+      <div class="list" id="favList"></div>
+      <div class="empty" id="emptyFav">
+        <div class="big"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.9-8-10.4A4.6 4.6 0 0112 7a4.6 4.6 0 018 3.6C20 16.1 12 21 12 21z"/></svg></div>
+        <h3>مفيش مفضلة</h3>
+        <p>دوس على القلب جنب أي أغنية وهيظهر هنا.</p>
+      </div>
+    </section>
+
+    <section id="view-set" class="hide">
+      <div class="card">
+        <h2><svg viewBox="0 0 24 24"><path d="M4 5h16v3H4V5zm0 5.5h16v3H4v-3zM4 16h10v3H4v-3z"/></svg> المساحة والتخزين</h2>
+        <div class="stat"><span>عدد الأغاني</span><span class="v" id="sCount">0</span></div>
+        <div class="stat"><span>حجم الموسيقى</span><span class="v" id="sUsed">0 ميجا</span></div>
+        <div class="stat"><span>المتاح للتخزين</span><span class="v" id="sQuota">—</span></div>
+        <div class="bar"><i id="sBar"></i></div>
+        <p class="note" id="sPersist">الموسيقى محفوظة جوه التطبيق على تليفونك، مش على النت.</p>
+        <button class="act" id="btnPersist">
+          <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6l8-4z"/></svg>
+          تثبيت المساحة (منع المسح التلقائي)
+        </button>
+      </div>
+
+      <div class="card">
+        <h2><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.4 4a8.5 8.5 0 01-.1 1.3l2 1.6-2 3.4-2.4-1a8.2 8.2 0 01-2.2 1.3l-.4 2.6h-4l-.4-2.6a8.2 8.2 0 01-2.2-1.3l-2.4 1-2-3.4 2-1.6A8.5 8.5 0 013.6 12c0-.4 0-.9.1-1.3l-2-1.6 2-3.4 2.4 1A8.2 8.2 0 018.3 5.4L8.7 2.8h4l.4 2.6a8.2 8.2 0 012.2 1.3l2.4-1 2 3.4-2 1.6c.1.4.1.9.1 1.3z"/></svg> إعدادات التشغيل</h2>
+        <div class="stat"><span>وضع التكرار</span><span class="v" id="sRepeat">بدون تكرار</span></div>
+        <div class="stat"><span>مؤقت النوم</span><span class="v" id="sSleep">مقفول</span></div>
+        <button class="act" id="btnSleep">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9 7 7 0 01-9-9z"/></svg>
+          مؤقت النوم
+        </button>
+      </div>
+
+      <div class="card">
+        <h2><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 14H7L6 7zm3-4h6l1 2H8l1-2z"/></svg> إدارة المكتبة</h2>
+        <button class="act" id="btnImportSet">
+          <svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zM5 18h14v3H5z"/></svg>
+          استيراد أغاني جديدة
+        </button>
+        <button class="act danger" id="btnWipe">
+          <svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9z"/></svg>
+          مسح كل الأغاني
+        </button>
+        <p class="note">مهم: الأغاني محفوظة في ذاكرة Chrome على تليفونك. لو مسحت بيانات الموقع أو شلت التطبيق، الأغاني هتتمسح ومحتاج تستوردها تاني. متعملش «مسح بيانات الموقع» للتطبيق ده.</p>
+      </div>
+
+      <div class="about">
+        <div id="aboutName">موسيقى</div>
+        <div>الإصدار <span id="aboutVer">1.0</span> · من غير إعلانات · من غير إنترنت</div>
+        <div>بيشتغل على تليفونك بس. مفيش حاجة بتطلع من جهازك.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="mini">
+  <div class="mini-inner" id="miniInner">
+    <div class="cover" id="miniCover"></div>
+    <div class="meta">
+      <div class="t" id="miniTitle">—</div>
+      <div class="a" id="miniArtist">—</div>
+    </div>
+    <button class="play" id="miniPlay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+  </div>
+  <div class="progress-line"><i id="miniProg"></i></div>
+</div>
+
+<div id="selbar">
+  <span class="selcount" id="selCount">0 محدد</span>
+  <button id="selPlay">▶ تشغيل</button>
+  <button id="selAdd">+ قائمة</button>
+  <button id="selDel">حذف</button>
+  <button id="selCancel">إلغاء</button>
+</div>
+
+<nav>
+  <button id="navLib" class="on">
+    <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h5V3h-7z"/></svg>
+    الأغاني
+  </button>
+  <button id="navLists">
+    <svg viewBox="0 0 24 24"><path d="M4 5h11v2H4V5zm0 5h11v2H4v-2zm0 5h7v2H4v-2zm13-9v8.2a2.8 2.8 0 101.5 2.5V6h2V3h-3.5z"/></svg>
+    القوائم
+  </button>
+  <button id="navFav">
+    <svg viewBox="0 0 24 24"><path d="M12 21s-8-4.9-8-10.4A4.6 4.6 0 0112 7a4.6 4.6 0 018 3.6C20 16.1 12 21 12 21z"/></svg>
+    المفضلة
+  </button>
+  <button id="navSet">
+    <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm9 4a9 9 0 01-.1 1.3l2 1.5-2 3.4-2.4-1a9 9 0 01-2.2 1.3l-.4 2.5h-4l-.4-2.5a9 9 0 01-2.2-1.3l-2.4 1-2-3.4 2-1.5A9 9 0 013 12c0-.4 0-.9.1-1.3l-2-1.5 2-3.4 2.4 1A9 9 0 017.7 5.5l.4-2.5h4l.4 2.5a9 9 0 012.2 1.3l2.4-1 2 3.4-2 1.5c.1.4.1.9.1 1.3z"/></svg>
+    الإعدادات
+  </button>
+</nav>
+
+<div id="player">
+  <div class="glow"></div>
+  <div class="p-head">
+    <button class="p-close" id="pClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+    <div class="lbl" id="pFrom">بيشتغل من غير نت</div>
+    <button class="icon-btn" id="pFav" style="width:38px;height:38px;background:var(--card);border-radius:50%">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-8-4.9-8-10.4A4.6 4.6 0 0112 7a4.6 4.6 0 018 3.6C20 16.1 12 21 12 21z"/></svg>
+    </button>
+  </div>
+
+  <div class="p-art" id="pArt">
+    <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h5V3h-7z"/></svg>
+  </div>
+
+  <div class="p-info">
+    <div class="t" id="pTitle">—</div>
+    <div class="a" id="pArtist">—</div>
+  </div>
+
+  <div class="seek">
+    <input type="range" id="seek" min="0" max="1000" value="0" step="1">
+    <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+  </div>
+
+  <div class="controls">
+    <button class="side" id="pShuffle" title="عشوائي">
+      <svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-1.2c-1 0-1.8.5-2.5 1.4l-1 1.3-1.3-1.7 1-1.3C13.1 6.4 14.4 5.6 15.8 5.6H17V3zM3 6h3.4c1.5 0 2.8.8 3.8 2.2l4.4 5.6c.7.9 1.5 1.4 2.5 1.4H21v2h-3.9c-1.5 0-2.8-.8-3.8-2.2l-4.4-5.6C8.2 8.5 7.4 8 6.4 8H3V6zm14 9l4 4-4 4v-2.4h-1.2c-1.4 0-2.7-.8-3.6-2l1.3-1.7c.7.9 1.5 1.4 2.3 1.4H17V15zM3 16h3.4c1 0 1.8-.5 2.5-1.4l1.3 1.7c-1 1.4-2.3 2.2-3.8 2.2H3v-2.5z"/></svg>
+    </button>
+    <button class="skip" id="pPrev"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm12 0v12l-9-6z"/></svg></button>
+    <button class="play" id="pPlay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+    <button class="skip" id="pNext"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 6l9 6-9 6z"/></svg></button>
+    <button class="side" id="pRepeat" title="تكرار">
+      <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+    </button>
+  </div>
+
+  <div class="p-foot">
+    <button class="chip" id="pSleep">🌙 مؤقت النوم</button>
+    <button class="chip" id="pRepeatLbl">🔁 بدون تكرار</button>
+  </div>
+</div>
+
+<div id="sheet">
+  <div class="scrim" id="sheetScrim"></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <div class="s-title" id="sheetTitle"></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div id="importing">
+  <div class="imp-card">
+    <div class="t">بستورد الأغاني…</div>
+    <div class="s" id="impName">—</div>
+    <div class="bar"><i id="impBar"></i></div>
+    <div class="pct" id="impPct">0%</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.mp4,.3gp" multiple class="hide">
+<script>
+/* =========================================================
+   موسيقى — music player for the phone, no ads, no network
+   Working title lives in APP_NAME / manifest / <title>.
+   ========================================================= */
+const APP_NAME = 'موسيقى';
+const APP_VER  = '1.0';
+const DB_NAME  = 'musicdb';
+const DB_VER   = 1;
+
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+/* ---------------- IndexedDB ---------------- */
+let db = null;
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('tracks')) d.createObjectStore('tracks', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('blobs'))  d.createObjectStore('blobs',  { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('lists'))  d.createObjectStore('lists',  { keyPath: 'id' });
+    };
+    r.onsuccess = () => { db = r.result; res(db); };
+    r.onerror   = () => rej(r.error);
+  });
+}
+function store(name, mode) { return db.transaction(name, mode || 'readonly').objectStore(name); }
+function req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+const dbAll  = (n) => req(store(n).getAll());
+const dbGet  = (n, k) => req(store(n).get(k));
+const dbPut  = (n, v) => req(store(n, 'readwrite').put(v));
+const dbDel  = (n, k) => req(store(n, 'readwrite').delete(k));
+const dbClear= (n) => req(store(n, 'readwrite').clear());
+
+/* ---------------- helpers ---------------- */
+const fmtTime = (s) => {
+  s = Math.max(0, Math.floor(s || 0));
+  const m = Math.floor(s / 60), ss = s % 60;
+  const h = Math.floor(m / 60);
+  return h ? h + ':' + String(m % 60).padStart(2, '0') + ':' + String(ss).padStart(2, '0')
+           : m + ':' + String(ss).padStart(2, '0');
+};
+const fmtSize = (b) => {
+  if (!b) return '0 ميجا';
+  const mb = b / 1048576;
+  if (mb >= 1024) return (mb / 1024).toFixed(1) + ' جيجا';
+  if (mb >= 1)    return Math.round(mb) + ' ميجا';
+  return Math.max(1, Math.round(mb * 1024)) + ' كيلو';
+};
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+let toastT = null;
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* ---------------- file name → title / artist ---------------- */
+function parseName(name) {
+  let s = String(name).replace(/\.[A-Za-z0-9]{2,5}$/, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  let artist = '', title = s;
+  const parts = s.split(/\s+[-–—]\s+/);
+  if (parts.length >= 2 && parts[0].length < 60) {
+    artist = parts[0].trim();
+    title = parts.slice(1).join(' - ').trim();
+  }
+  const stripped = title.replace(/^\s*\d{1,3}\s*[.\-)]\s*/, '').trim();
+  if (stripped) title = stripped;
+  return { title: title || s, artist };
+}
+
+/* ---------------- ID3v2 tags (title / artist / album / cover) ---------------- */
+function decodeTextFrame(bytes) {
+  if (!bytes || !bytes.length) return '';
+  const enc = bytes[0];
+  const data = bytes.subarray(1);
+  let out = '';
+  try {
+    if (enc === 0) out = new TextDecoder('iso-8859-1').decode(data);
+    else if (enc === 1) out = new TextDecoder('utf-16le').decode(data);
+    else if (enc === 2) out = new TextDecoder('utf-16be').decode(data);
+    else out = new TextDecoder('utf-8').decode(data);
+  } catch (e) { out = ''; }
+  return out.replace(/\u0000+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function decodeAPIC(body) {
+  try {
+    const enc = body[0];
+    let p = 1, mime = '';
+    while (p < body.length && body[p] !== 0) { mime += String.fromCharCode(body[p]); p++; }
+    p++;                       // skip null
+    p++;                       // picture type
+    if (enc === 1 || enc === 2) { while (p + 1 < body.length && !(body[p] === 0 && body[p + 1] === 0)) p += 2; p += 2; }
+    else { while (p < body.length && body[p] !== 0) p++; p++; }
+    const img = body.subarray(p);
+    if (img.length < 100) return null;
+    return new Blob([img], { type: mime || 'image/jpeg' });
+  } catch (e) { return null; }
+}
+async function readTags(file) {
+  const out = { title: '', artist: '', album: '', art: null };
+  try {
+    const head = new Uint8Array(await file.slice(0, 10).arrayBuffer());
+    if (!(head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33)) return out;   // "ID3"
+    const ver  = head[3];
+    const size = ((head[6] & 0x7f) << 21) | ((head[7] & 0x7f) << 14) | ((head[8] & 0x7f) << 7) | (head[9] & 0x7f);
+    const take = Math.min(size + 10, 6 * 1024 * 1024);
+    const buf  = new Uint8Array(await file.slice(0, take).arrayBuffer());
+    const dv   = new DataView(buf.buffer);
+    let p = 10;
+    while (p + 10 <= buf.length) {
+      const id = String.fromCharCode(buf[p], buf[p + 1], buf[p + 2], buf[p + 3]);
+      if (!/^[A-Z0-9]{4}$/.test(id)) break;
+      let fsize;
+      if (ver === 4) fsize = ((buf[p + 4] & 0x7f) << 21) | ((buf[p + 5] & 0x7f) << 14) | ((buf[p + 6] & 0x7f) << 7) | (buf[p + 7] & 0x7f);
+      else fsize = dv.getUint32(p + 4);
+      if (fsize <= 0 || p + 10 + fsize > buf.length + 8) {
+        if (fsize <= 0) break;
+      }
+      const body = buf.subarray(p + 10, Math.min(p + 10 + fsize, buf.length));
+      if (id === 'TIT2' && !out.title)  out.title  = decodeTextFrame(body);
+      else if (id === 'TPE1' && !out.artist) out.artist = decodeTextFrame(body);
+      else if (id === 'TALB' && !out.album)  out.album  = decodeTextFrame(body);
+      else if (id === 'APIC' && !out.art)    out.art    = decodeAPIC(body);
+      p += 10 + fsize;
+    }
+  } catch (e) { /* keep filename fallback */ }
+  return out;
+}
+function readDuration(blob) {
+  return new Promise((res) => {
+    const a = document.createElement('audio');
+    const u = URL.createObjectURL(blob);
+    let done = false;
+    const fin = (v) => { if (done) return; done = true; URL.revokeObjectURL(u); try { a.removeAttribute('src'); } catch (e) {} res(v); };
+    a.preload = 'metadata';
+    a.onloadedmetadata = () => fin(isFinite(a.duration) ? Math.round(a.duration) : 0);
+    a.onerror = () => fin(0);
+    setTimeout(() => fin(0), 5000);
+    a.src = u;
+  });
+}
+
+/* ---------------- app state ---------------- */
+const state = {
+  tracks: [],          // metadata only: {id,name,title,artist,album,size,type,addedAt,dur,fav}
+  lists:  [],          // {id,name,ids:[],createdAt}
+  view:   'lib',
+  query:  '',
+  sort:   'new',
+  openList: null,
+  selecting: false,
+  selected: new Set()
+};
+const artURLs = new Map();     // trackId -> object URL for cover art
+function artFor(id) {
+  if (artURLs.has(id)) return artURLs.get(id);
+  return null;
+}
+async function primeArt(id) {
+  if (artURLs.has(id)) return artURLs.get(id);
+  try {
+    const rec = await dbGet('blobs', id);
+    if (rec && rec.art) {
+      const u = URL.createObjectURL(rec.art);
+      artURLs.set(id, u);
+      return u;
+    }
+  } catch (e) {}
+  return null;
+}
+</script>
+<script>
+/* ---------------- audio engine ---------------- */
+const audio = new Audio();
+audio.preload = 'metadata';
+audio.setAttribute('playsinline', '');
+let queue = [], qi = -1, repeatMode = 'off', shuffle = false;
+let curId = null, curURL = null, msArtURL = null, queueLabel = '', playerOpen = false;
+let sleepTimer = null, sleepUntil = 0;
+
+try {
+  repeatMode = localStorage.getItem('mx_repeat') || 'off';
+  shuffle = localStorage.getItem('mx_shuffle') === '1';
+} catch (e) {}
+
+const REPEAT_TXT = { off: 'بدون تكرار', all: 'تكرار القائمة', one: 'تكرار الأغنية' };
+const REPEAT_ICO = { off: '🔁', all: '🔁', one: '🔂' };
+
+function savePrefs() {
+  try { localStorage.setItem('mx_repeat', repeatMode); localStorage.setItem('mx_shuffle', shuffle ? '1' : '0'); } catch (e) {}
+}
+
+/* ---------------- rendering ---------------- */
+const NOTE_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h5V3h-7z"/></svg>';
+const HEART_SVG = '<svg viewBox="0 0 24 24"><path d="M12 21s-8-4.9-8-10.4A4.6 4.6 0 0112 7a4.6 4.6 0 018 3.6C20 16.1 12 21 12 21z"/></svg>';
+const DOTS_SVG = '<svg viewBox="0 0 24 24"><path d="M12 6a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg>';
+
+function visibleTracks() {
+  let arr = state.tracks.slice();
+  const q = state.query.trim().toLowerCase();
+  if (q) arr = arr.filter(t => ((t.title || '') + ' ' + (t.artist || '') + ' ' + (t.name || '')).toLowerCase().includes(q));
+  if (state.sort === 'new') arr.sort((a, b) => b.addedAt - a.addedAt);
+  else if (state.sort === 'name') arr.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ar'));
+  else arr.sort((a, b) => String(a.artist || '').localeCompare(String(b.artist || ''), 'ar') || String(a.title || '').localeCompare(String(b.title || ''), 'ar'));
+  return arr;
+}
+
+function rowHTML(t) {
+  const sel = state.selecting;
+  const isSel = state.selected.has(t.id);
+  const playing = curId === t.id && !audio.paused;
+  return '<div class="row' + (curId === t.id ? ' playing' : '') + (isSel ? ' sel' : '') + '" data-id="' + t.id + '">' +
+    (sel ? '<div class="checkmark"></div>' : '') +
+    '<div class="cover" data-art="' + (t.hasArt ? t.id : '') + '">' + (curId === t.id && !audio.paused ? barsHTML() : NOTE_SVG) + '</div>' +
+    '<div class="meta"><div class="t">' + esc(t.title) + '</div><div class="a">' + esc(t.artist || 'بدون اسم مطرب') + '</div></div>' +
+    '<span class="dur">' + (t.dur ? fmtTime(t.dur) : '--:--') + '</span>' +
+    (sel ? '' : '<button class="icon-btn fav' + (t.fav ? ' on' : '') + '" data-act="fav" style="' + (t.fav ? '' : 'opacity:.55') + '">' + HEART_SVG + '</button>' +
+            '<button class="icon-btn" data-act="menu">' + DOTS_SVG + '</button>') +
+    '</div>';
+}
+function barsHTML() { return '<div class="bars"><i></i><i></i><i></i></div>'; }
+
+function paintArt(container) {
+  $$('[data-art]', container).forEach(el => {
+    const id = el.getAttribute('data-art');
+    if (!id) return;
+    if (el.closest('.row.playing')) return;
+    primeArt(id).then(u => {
+      if (u && el.isConnected && !el.querySelector('img')) {
+        el.innerHTML = '<img src="' + u + '" alt="">';
+      }
+    });
+  });
+}
+
+function renderLibrary() {
+  const arr = visibleTracks();
+  const list = $('#list');
+  list.innerHTML = arr.map(rowHTML).join('');
+  paintArt(list);
+  $('#emptyLib').classList.toggle('hide', state.tracks.length > 0);
+  $('#countLbl').textContent = state.tracks.length
+    ? (arr.length ? arr.length + ' من ' + state.tracks.length + ' أغنية' : 'مفيش نتايج للبحث')
+    : '0 أغنية';
+  $('#btnSort').textContent = state.sort === 'new' ? 'الأحدث' : state.sort === 'name' ? 'أبجدي' : 'المطرب';
+  $('#btnPlayAll').classList.toggle('hide', !arr.length);
+  highlightPlaying();
+}
+
+function renderFav() {
+  const arr = visibleTracks().filter(t => t.fav);
+  const list = $('#favList');
+  list.innerHTML = arr.map(rowHTML).join('');
+  paintArt(list);
+  $('#emptyFav').classList.toggle('hide', arr.length > 0);
+  highlightPlaying();
+}
+
+function renderLists() {
+  const el = $('#listsList');
+  el.innerHTML = state.lists.map(l =>
+    '<div class="row" data-lid="' + l.id + '">' +
+      '<div class="cover">' + NOTE_SVG.replace('<path', '<path style="fill:rgba(196,181,253,.85)"') + '</div>' +
+      '<div class="meta"><div class="t">' + esc(l.name) + '</div><div class="a">' + l.ids.length + ' أغنية</div></div>' +
+      '<button class="icon-btn" data-act="lmenu">' + DOTS_SVG + '</button>' +
+    '</div>').join('');
+  $('#emptyLists').classList.toggle('hide', state.lists.length > 0);
+}
+
+function renderListDetail() {
+  const l = state.lists.find(x => x.id === state.openList);
+  if (!l) { setView('lists'); return; }
+  $('#countLbl').textContent = l.name + ' · ' + l.ids.length + ' أغنية';
+  const items = l.ids.map(id => state.tracks.find(t => t.id === id)).filter(Boolean);
+  const list = $('#listSongs');
+  list.innerHTML = items.map(rowHTML).join('');
+  paintArt(list);
+  $('#emptyList').classList.toggle('hide', items.length > 0);
+  $('#btnPlayAll').classList.toggle('hide', !items.length);
+  highlightPlaying();
+}
+
+function highlightPlaying() {
+  $$('.row').forEach(r => r.classList.toggle('playing', r.getAttribute('data-id') === curId));
+}
+
+/* ---------------- navigation ---------------- */
+function setView(v) {
+  state.view = v;
+  if (v !== 'list') state.openList = v === 'list' ? state.openList : null;
+  ['lib', 'lists', 'list', 'fav', 'set'].forEach(x => {
+    const s = $('#view-' + x); if (s) s.classList.toggle('hide', x !== v);
+  });
+  $$('nav button').forEach(b => b.classList.remove('on'));
+  const navMap = { lib: 'navLib', lists: 'navLists', list: 'navLists', fav: 'navFav', set: 'navSet' };
+  const nb = $('#' + navMap[v]); if (nb) nb.classList.add('on');
+  $('#btnSort').classList.toggle('hide', v === 'set' || v === 'lists' || v === 'list');
+  $('#btnSelect').classList.toggle('hide', v === 'set' || v === 'lists');
+  if (v === 'lib') renderLibrary();
+  if (v === 'fav') renderFav();
+  if (v === 'lists') { $('#countLbl').textContent = state.lists.length + ' قائمة'; $('#btnPlayAll').classList.add('hide'); renderLists(); }
+  if (v === 'list') renderListDetail();
+  if (v === 'set') { $('#countLbl').textContent = ''; $('#btnPlayAll').classList.add('hide'); refreshStorage(); }
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- player ---------------- */
+function metaById(id) { return state.tracks.find(t => t.id === id); }
+
+async function playQueue(ids, start, label) {
+  ids = (ids || []).filter(Boolean);
+  if (!ids.length) { toast('مفيش أغاني'); return; }
+  queue = ids.slice();
+  qi = Math.max(0, Math.min(start || 0, ids.length - 1));
+  queueLabel = label || '';
+  await loadCurrent(true);
+}
+
+async function loadCurrent(autoplay) {
+  const id = queue[qi];
+  const meta = metaById(id);
+  if (!meta) return;
+  let rec;
+  try { rec = await dbGet('blobs', id); } catch (e) { rec = null; }
+  if (!rec || !rec.blob) { toast('الملف مش موجود في التطبيق'); return; }
+  if (curURL) { URL.revokeObjectURL(curURL); curURL = null; }
+  curURL = URL.createObjectURL(rec.blob);
+  curId = id;
+  audio.src = curURL;
+  audio.load();
+  paintNowPlaying(meta);
+  setMediaSession(meta, rec.art);
+  if (autoplay) {
+    try { await audio.play(); } catch (e) { toast('مش عارف يشغل الملف ده'); }
+  }
+  updatePlayUI();
+  $('#mini').classList.add('show');
+  highlightPlaying();
+  if (state.view === 'lib') renderLibrary();
+  if (state.view === 'fav') renderFav();
+  if (state.view === 'list') renderListDetail();
+}
+
+function paintNowPlaying(meta) {
+  $('#miniTitle').textContent = meta.title;
+  $('#miniArtist').textContent = meta.artist || 'بدون اسم مطرب';
+  $('#pTitle').textContent = meta.title;
+  $('#pArtist').textContent = meta.artist || 'بدون اسم مطرب';
+  $('#pFrom').textContent = queueLabel || 'بيشتغل من غير نت';
+  const favBtn = $('#pFav'); favBtn.classList.toggle('fav', !!meta.fav);
+  const mc = $('#miniCover'), pa = $('#pArt');
+  mc.innerHTML = NOTE_SVG; pa.innerHTML = NOTE_SVG;
+  primeArt(meta.id).then(u => {
+    if (!u) return;
+    mc.innerHTML = '<img src="' + u + '" alt="">';
+    pa.innerHTML = '<img src="' + u + '" alt="">';
+  });
+}
+
+function setMediaSession(meta, art) {
+  if (!('mediaSession' in navigator)) return;
+  try {
+    const artwork = [];
+    if (art) {
+      if (msArtURL) { URL.revokeObjectURL(msArtURL); msArtURL = null; }
+      msArtURL = URL.createObjectURL(art);
+      artwork.push({ src: msArtURL, sizes: '512x512', type: art.type || 'image/jpeg' });
+    }
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: meta.title, artist: meta.artist || APP_NAME, album: meta.album || '', artwork
+    });
+    const set = (a, h) => { try { navigator.mediaSession.setActionHandler(a, h); } catch (e) {} };
+    set('play', () => audio.play());
+    set('pause', () => audio.pause());
+    set('previoustrack', () => prevTrack());
+    set('nexttrack', () => nextTrack(false));
+    set('seekbackward', (d) => { audio.currentTime = Math.max(0, audio.currentTime - (d.seekOffset || 10)); });
+    set('seekforward', (d) => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + (d.seekOffset || 10)); });
+    set('seekto', (d) => { if (d.seekTime != null) audio.currentTime = d.seekTime; });
+  } catch (e) {}
+}
+
+function updatePlayUI() {
+  const playing = !audio.paused;
+  $('#miniPlay').innerHTML = '<svg viewBox="0 0 24 24"><path d="' +
+    (playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z') + '"/></svg>';
+  $('#pPlay').innerHTML = '<svg viewBox="0 0 24 24"><path d="' +
+    (playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z') + '"/></svg>';
+  $('#pShuffle').classList.toggle('on', shuffle);
+  $('#pRepeat').classList.toggle('on', repeatMode !== 'off');
+  $('#pRepeatLbl').textContent = REPEAT_ICO[repeatMode] + ' ' + REPEAT_TXT[repeatMode];
+  $('#sRepeat').textContent = REPEAT_TXT[repeatMode];
+  if ('mediaSession' in navigator) {
+    try { navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; } catch (e) {}
+  }
+}
+
+function nextTrack(auto) {
+  if (!queue.length) return;
+  if (repeatMode === 'one' && auto) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
+  if (shuffle && queue.length > 1) {
+    let n = qi; let guard = 0;
+    while (n === qi && guard++ < 20) n = Math.floor(Math.random() * queue.length);
+    qi = n;
+  } else {
+    qi++;
+  }
+  if (qi >= queue.length) {
+    if (repeatMode === 'all') qi = 0;
+    else {
+      qi = queue.length - 1;
+      audio.pause(); audio.currentTime = 0;
+      updatePlayUI();
+      return;
+    }
+  }
+  loadCurrent(true);
+}
+function prevTrack() {
+  if (!queue.length) return;
+  if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+  qi = qi > 0 ? qi - 1 : (repeatMode === 'all' ? queue.length - 1 : 0);
+  loadCurrent(true);
+}
+
+audio.addEventListener('ended', () => nextTrack(true));
+audio.addEventListener('play', () => { updatePlayUI(); highlightPlaying(); });
+audio.addEventListener('pause', () => { updatePlayUI(); highlightPlaying(); });
+audio.addEventListener('timeupdate', () => {
+  if (seeking) return;
+  const d = audio.duration || 0;
+  const p = d ? audio.currentTime / d : 0;
+  $('#seek').value = String(Math.round(p * 1000));
+  $('#tCur').textContent = fmtTime(audio.currentTime);
+  $('#tDur').textContent = fmtTime(d);
+  $('#miniProg').style.width = (p * 100) + '%';
+  if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && d) {
+    try { navigator.mediaSession.setPositionState({ duration: d, position: Math.min(audio.currentTime, d), playbackRate: 1 }); } catch (e) {}
+  }
+});
+audio.addEventListener('loadedmetadata', () => {
+  $('#tDur').textContent = fmtTime(audio.duration);
+  const m = metaById(curId);
+  if (m && !m.dur && isFinite(audio.duration)) { m.dur = Math.round(audio.duration); dbPut('tracks', m).catch(() => {}); }
+});
+audio.addEventListener('error', () => { if (curId) toast('مش عارف يشغل الملف ده'); });
+
+let seeking = false;
+const seekEl = $('#seek');
+seekEl.addEventListener('input', () => { seeking = true; const d = audio.duration || 0; $('#tCur').textContent = fmtTime((Number(seekEl.value) / 1000) * d); });
+seekEl.addEventListener('change', () => { const d = audio.duration || 0; audio.currentTime = (Number(seekEl.value) / 1000) * d; seeking = false; });
+</script>
+<script>
+/* ---------------- import ---------------- */
+function putTrack(meta, blob, art) {
+  return new Promise((res, rej) => {
+    let tx;
+    try { tx = db.transaction(['tracks', 'blobs'], 'readwrite'); } catch (e) { rej(e); return; }
+    tx.objectStore('tracks').put(meta);
+    tx.objectStore('blobs').put({ id: meta.id, blob, art: art || null });
+    tx.oncomplete = () => res(true);
+    tx.onerror = () => rej(tx.error || new Error('tx'));
+    tx.onabort = () => rej(tx.error || new Error('aborted'));
+  });
+}
+
+function setImp(frac, name) {
+  $('#impBar').style.width = Math.round(frac * 100) + '%';
+  $('#impPct').textContent = Math.round(frac * 100) + '%';
+  if (name) $('#impName').textContent = name;
+}
+
+async function handleFiles(fileList) {
+  const arr = Array.from(fileList || []).filter(f =>
+    /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|wma|mp4|3gp|amr|mka)$/i.test(f.name));
+  if (!arr.length) { toast('مفيش ملفات صوت في اللي اخترته'); return; }
+  $('#importing').classList.add('show');
+  setImp(0, '');
+  const persistOK = await ensurePersist();
+  let added = 0, skipped = 0, failed = 0;
+  const seen = new Set(state.tracks.map(t => t.name + '|' + t.size));
+  for (let i = 0; i < arr.length; i++) {
+    const f = arr[i];
+    setImp(i / arr.length, f.name);
+    if (seen.has(f.name + '|' + f.size)) { skipped++; continue; }
+    try {
+      const tags = await readTags(f);
+      const base = parseName(f.name);
+      const meta = {
+        id: uid(),
+        name: f.name,
+        title: (tags.title || base.title || f.name).slice(0, 180),
+        artist: (tags.artist || base.artist || '').slice(0, 120),
+        album: (tags.album || '').slice(0, 120),
+        size: f.size,
+        type: f.type || 'audio/mpeg',
+        addedAt: Date.now(),
+        dur: 0,
+        fav: false,
+        hasArt: !!tags.art
+      };
+      await putTrack(meta, f, tags.art);
+      state.tracks.push(meta);
+      seen.add(f.name + '|' + f.size);
+      added++;
+      readDuration(f).then(d => { if (d) { meta.dur = d; dbPut('tracks', meta).catch(() => {}); if (state.view !== 'set') { renderLibrary(); } } }).catch(() => {});
+    } catch (e) {
+      failed++;
+      if (String(e && e.name) === 'QuotaExceededError' || /quota/i.test(String(e && e.message))) {
+        $('#importing').classList.remove('show');
+        toast('المساحة على التليفون خلصت. امسح شوية أغاني أو فضّي مساحة وجرب تاني.');
+        break;
+      }
+    }
+  }
+  setImp(1, '');
+  $('#importing').classList.remove('show');
+  if (state.view === 'lib') renderLibrary();
+  if (state.view === 'fav') renderFav();
+  refreshStorage();
+  let msg = added ? 'تم استيراد ' + added + ' أغنية' : 'مفيش أغاني جديدة';
+  if (skipped) msg += ' · ' + skipped + ' موجودة قبل كده';
+  if (failed) msg += ' · ' + failed + ' مش اشتغلت';
+  toast(msg);
+  if (!persistOK) setTimeout(() => toast('نصيحة: من الإعدادات اضغط «تثبيت المساحة» عشان Chrome ميمسحش الأغاني'), 2600);
+}
+
+async function ensurePersist() {
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      if (await navigator.storage.persisted()) return true;
+      return await navigator.storage.persist();
+    }
+  } catch (e) {}
+  return false;
+}
+
+async function refreshStorage() {
+  $('#sCount').textContent = state.tracks.length + ' أغنية';
+  const used = state.tracks.reduce((a, t) => a + (t.size || 0), 0);
+  $('#sUsed').textContent = fmtSize(used);
+  let txt = 'الموسيقى محفوظة جوه التطبيق على تليفونك، مش على النت.';
+  try {
+    const est = await navigator.storage.estimate();
+    const quota = est.quota || 0, usage = est.usage || 0;
+    if (quota) {
+      $('#sQuota').textContent = fmtSize(Math.max(0, quota - usage)) + ' فاضي';
+      $('#sBar').style.width = Math.max(2, Math.min(100, (usage / quota) * 100)) + '%';
+    }
+    const persisted = navigator.storage.persisted ? await navigator.storage.persisted() : false;
+    txt = persisted
+      ? 'المساحة مثبتة: Chrome مش هيمسح الأغاني من نفسه. لو مسحت بيانات الموقع بإيدك، هتتمسح.'
+      : 'المساحة مش مثبتة: اضغط الزرار اللي تحت عشان Chrome مياخدش المساحة لو التليفون اتزنق.';
+  } catch (e) {}
+  $('#sPersist').textContent = txt;
+}
+
+/* ---------------- sheets ---------------- */
+function openSheet(title, items) {
+  $('#sheetScrim').onclick = closeSheet;
+  $('#sheetTitle').textContent = title || '';
+  const body = $('#sheetBody');
+  body.innerHTML = '';
+  (items || []).forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'item' + (it.danger ? ' danger' : '');
+    b.innerHTML = (it.icon ? '<svg viewBox="0 0 24 24">' + it.icon + '</svg>' : '') + '<span>' + esc(it.label) + '</span>';
+    b.onclick = () => { closeSheet(); if (it.onClick) setTimeout(it.onClick, 60); };
+    body.appendChild(b);
+  });
+  $('#sheet').classList.add('open');
+}
+function closeSheet() { $('#sheet').classList.remove('open'); }
+$('#sheetScrim').addEventListener('click', closeSheet);
+
+const I = {
+  play: '<path d="M8 5v14l11-7z"/>',
+  heart: '<path d="M12 21s-8-4.9-8-10.4A4.6 4.6 0 0112 7a4.6 4.6 0 018 3.6C20 16.1 12 21 12 21z"/>',
+  plus: '<path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/>',
+  trash: '<path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9z"/>',
+  check: '<path d="M9 16.2l-3.5-3.5L4 14.2 9 19 20 8l-1.5-1.5z"/>',
+  edit: '<path d="M4 17.2V20h2.8L18 8.8 15.2 6 4 17.2zM20.7 5.6a1 1 0 000-1.4l-1-1a1 1 0 00-1.4 0l-1 1L20 6.5l.7-.9z"/>',
+  list: '<path d="M4 5h11v2H4V5zm0 5h11v2H4v-2zm0 5h7v2H4v-2zm13-9v8.2a2.8 2.8 0 101.5 2.5V6h2V3h-3.5z"/>',
+  queue: '<path d="M4 5h16v2H4V5zm0 5h16v2H4v-2zm0 5h10v2H4v-2z"/>'
+};
+
+function inputSheet(title, value, placeholder) {
+  return new Promise(resolve => {
+    $('#sheetTitle').textContent = title;
+    const body = $('#sheetBody');
+    body.innerHTML =
+      '<div style="padding:0 4px 10px"><input id="sheetInput" class="sheet-input" type="text" value="' + esc(value || '') + '" placeholder="' + esc(placeholder || '') + '"></div>' +
+      '<button class="item" id="sheetOk"><svg viewBox="0 0 24 24">' + I.check + '</svg><span>حفظ</span></button>';
+    $('#sheet').classList.add('open');
+    const inp = $('#sheetInput');
+    setTimeout(() => inp.focus(), 120);
+    const done = (v) => { closeSheet(); resolve(v); };
+    $('#sheetOk').onclick = () => done(inp.value.trim());
+    inp.onkeydown = (e) => { if (e.key === 'Enter') done(inp.value.trim()); };
+    $('#sheetScrim').onclick = () => done(null);
+  });
+}
+function askSheet(title, msg, okLabel, danger) {
+  return new Promise(resolve => {
+    $('#sheetTitle').textContent = title;
+    $('#sheetBody').innerHTML = '<p style="margin:0 6px 12px;font-size:13px;color:var(--dim);line-height:1.7">' + esc(msg) + '</p>';
+    const body = $('#sheetBody');
+    const ok = document.createElement('button');
+    ok.className = 'item' + (danger ? ' danger' : '');
+    ok.innerHTML = '<svg viewBox="0 0 24 24">' + I.check + '</svg><span>' + esc(okLabel) + '</span>';
+    ok.onclick = () => { closeSheet(); resolve(true); };
+    const no = document.createElement('button');
+    no.className = 'item';
+    no.innerHTML = '<span>إلغاء</span>';
+    no.onclick = () => { closeSheet(); resolve(false); };
+    body.appendChild(ok); body.appendChild(no);
+    $('#sheet').classList.add('open');
+    $('#sheetScrim').onclick = () => { closeSheet(); resolve(false); };
+  });
+}
+
+/* ---------------- favourites ---------------- */
+async function toggleFav(id) {
+  const t = metaById(id); if (!t) return;
+  t.fav = !t.fav;
+  await dbPut('tracks', t);
+  toast(t.fav ? 'اتضافت للمفضلة' : 'اتشالت من المفضلة');
+  if (state.view === 'lib') renderLibrary();
+  if (state.view === 'fav') renderFav();
+  if (state.view === 'list') renderListDetail();
+  if (curId === id) { $('#pFav').classList.toggle('fav', t.fav); }
+}
+
+/* ---------------- playlists ---------------- */
+async function createList(name, ids) {
+  const l = { id: uid(), name: name || 'قائمة جديدة', ids: (ids || []).slice(), createdAt: Date.now() };
+  state.lists.push(l);
+  await dbPut('lists', l);
+  return l;
+}
+async function saveList(l) { await dbPut('lists', l); }
+
+function addToListSheet(ids) {
+  if (!ids.length) { toast('اختار أغاني الأول'); return; }
+  const items = state.lists.map(l => ({
+    label: l.name + ' (' + l.ids.length + ')', icon: I.list,
+    onClick: async () => {
+      l.ids = Array.from(new Set(l.ids.concat(ids)));
+      await saveList(l);
+      toast('اتضافت ' + ids.length + ' أغنية لـ ' + l.name);
+      if (state.view === 'lists') renderLists();
+      if (state.view === 'list') renderListDetail();
+    }
+  }));
+  items.push({
+    label: 'قائمة جديدة…', icon: I.plus,
+    onClick: async () => {
+      const name = await inputSheet('اسم القائمة', '', 'مثلاً: أحلى أغاني');
+      if (!name) return;
+      await createList(name, ids);
+      toast('اتعملت قائمة ' + name);
+      setView('lists');
+    }
+  });
+  openSheet('إضافة ' + ids.length + ' أغنية إلى', items);
+}
+
+/* ---------------- selection ---------------- */
+function setSelecting(on) {
+  state.selecting = on;
+  state.selected.clear();
+  $('#btnSelect').classList.toggle('on', on);
+  $('#btnSelect').textContent = on ? 'إلغاء التحديد' : 'تحديد';
+  $('#selbar').classList.toggle('show', on);
+  $('#mini').classList.toggle('hide', on);
+  updateSelBar();
+  if (state.view === 'lib') renderLibrary();
+  if (state.view === 'fav') renderFav();
+  if (state.view === 'list') renderListDetail();
+}
+function updateSelBar() {
+  $('#selCount').textContent = state.selected.size + ' محدد';
+  ['#selPlay', '#selAdd', '#selDel'].forEach(s => { $(s).style.opacity = state.selected.size ? '1' : '.45'; });
+}
+
+/* ---------------- song / playlist menus ---------------- */
+function songMenu(id) {
+  const t = metaById(id); if (!t) return;
+  const items = [
+    { label: 'تشغيل', icon: I.play, onClick: () => playFromRow(id) },
+    { label: t.fav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة', icon: I.heart, onClick: () => toggleFav(id) },
+    { label: 'إضافة إلى قائمة', icon: I.list, onClick: () => addToListSheet([id]) },
+    { label: 'تحديد أغاني', icon: I.queue, onClick: () => { setSelecting(true); state.selected.add(id); updateSelBar(); if (state.view === 'lib') renderLibrary(); if (state.view === 'fav') renderFav(); if (state.view === 'list') renderListDetail(); } }
+  ];
+  if (state.view === 'list' && state.openList) {
+    items.push({
+      label: 'إزالة من القائمة', icon: I.trash, danger: true,
+      onClick: async () => {
+        const l = state.lists.find(x => x.id === state.openList);
+        if (!l) return;
+        l.ids = l.ids.filter(x => x !== id);
+        await saveList(l);
+        renderListDetail();
+        toast('اتشالت من القائمة');
+      }
+    });
+  }
+  items.push({
+    label: 'حذف من التطبيق', icon: I.trash, danger: true,
+    onClick: async () => {
+      const ok = await askSheet('حذف أغنية', 'هتتشال «' + t.title + '» من التطبيق نهائي. الأغنية الأصلية على تليفونك مش هتتمسح.', 'حذف', true);
+      if (!ok) return;
+      await dbDel('tracks', id); await dbDel('blobs', id);
+      state.tracks = state.tracks.filter(x => x.id !== id);
+      state.lists.forEach(async l => { if (l.ids.includes(id)) { l.ids = l.ids.filter(x => x !== id); await saveList(l); } });
+      if (curId === id) { audio.pause(); audio.removeAttribute('src'); curId = null; $('#mini').classList.remove('show'); }
+      if (state.view === 'lib') renderLibrary();
+      if (state.view === 'fav') renderFav();
+      if (state.view === 'list') renderListDetail();
+      refreshStorage();
+      toast('اتمسحت');
+    }
+  });
+  openSheet(t.title, items);
+}
+
+function listMenu(lid) {
+  const l = state.lists.find(x => x.id === lid); if (!l) return;
+  openSheet(l.name, [
+    { label: 'تشغيل القائمة', icon: I.play, onClick: () => playQueue(l.ids.slice(), 0, l.name) },
+    {
+      label: 'إعادة تسمية', icon: I.edit, onClick: async () => {
+        const name = await inputSheet('اسم القائمة', l.name, '');
+        if (!name) return;
+        l.name = name; await saveList(l); renderLists(); if (state.view === 'list') renderListDetail();
+      }
+    },
+    {
+      label: 'حذف القائمة', icon: I.trash, danger: true, onClick: async () => {
+        const ok = await askSheet('حذف قائمة', 'هتتشال القائمة «' + l.name + '». الأغاني نفسها هتفضل في المكتبة.', 'حذف', true);
+        if (!ok) return;
+        await dbDel('lists', lid);
+        state.lists = state.lists.filter(x => x.id !== lid);
+        setView('lists');
+        toast('اتمسحت القائمة');
+      }
+    }
+  ]);
+}
+
+/* ---------------- play from a visible list ---------------- */
+function currentIds() {
+  if (state.view === 'fav') return visibleTracks().filter(t => t.fav).map(t => t.id);
+  if (state.view === 'list') {
+    const l = state.lists.find(x => x.id === state.openList);
+    return l ? l.ids.slice() : [];
+  }
+  return visibleTracks().map(t => t.id);
+}
+function playFromRow(id) {
+  const ids = currentIds();
+  const idx = Math.max(0, ids.indexOf(id));
+  const label = state.view === 'fav' ? 'المفضلة'
+    : state.view === 'list' ? ((state.lists.find(x => x.id === state.openList) || {}).name || '')
+    : '';
+  playQueue(ids, idx, label);
+}
+
+/* ---------------- full player ---------------- */
+function openPlayer() {
+  if (!curId) { toast('اختار أغنية الأول'); return; }
+  playerOpen = true;
+  $('#player').classList.add('open');
+  history.pushState({ player: 1 }, '');
+}
+function closePlayer(fromPop) {
+  playerOpen = false;
+  $('#player').classList.remove('open');
+  if (!fromPop) { try { history.back(); } catch (e) {} }
+}
+
+/* ---------------- sleep timer ---------------- */
+function sleepMenu() {
+  const opts = [15, 30, 45, 60, 90];
+  const items = opts.map(m => ({
+    label: m + ' دقيقة', icon: I.play,
+    onClick: () => startSleep(m)
+  }));
+  if (sleepTimer) items.unshift({ label: 'إلغاء المؤقت', icon: I.trash, danger: true, onClick: () => { clearSleep(); toast('اتلغى مؤقت النوم'); } });
+  openSheet('مؤقت النوم', items);
+}
+function startSleep(min) {
+  clearSleep();
+  sleepUntil = Date.now() + min * 60000;
+  sleepTimer = setTimeout(() => {
+    audio.pause();
+    clearSleep();
+    toast('مؤقت النوم خلص، وقفت الموسيقى');
+  }, min * 60000);
+  toast('هقف الموسيقى بعد ' + min + ' دقيقة');
+  tickSleep();
+}
+function clearSleep() {
+  if (sleepTimer) clearTimeout(sleepTimer);
+  sleepTimer = null; sleepUntil = 0;
+  $('#sSleep').textContent = 'مقفول';
+}
+function tickSleep() {
+  if (!sleepUntil) return;
+  const left = Math.max(0, Math.round((sleepUntil - Date.now()) / 60000));
+  $('#sSleep').textContent = left ? left + ' دقيقة' : 'خلص';
+  if (sleepTimer) setTimeout(tickSleep, 20000);
+}
+
+/* ---------------- wiring ---------------- */
+$('#btnImportTop').onclick = () => $('#fileInput').click();
+$('#btnImportEmpty').onclick = () => $('#fileInput').click();
+$('#btnImportSet').onclick = () => $('#fileInput').click();
+$('#fileInput').onchange = (e) => { handleFiles(e.target.files); e.target.value = ''; };
+
+$('#q').oninput = (e) => {
+  state.query = e.target.value || '';
+  if (state.view === 'lib') renderLibrary();
+  if (state.view === 'fav') renderFav();
+  if (state.view === 'list') renderListDetail();
+};
+$('#btnSort').onclick = () => {
+  state.sort = state.sort === 'new' ? 'name' : state.sort === 'name' ? 'artist' : 'new';
+  if (state.view === 'lib') renderLibrary();
+  if (state.view === 'fav') renderFav();
+  if (state.view === 'list') renderListDetail();
+};
+$('#btnPlayAll').onclick = () => {
+  const ids = currentIds();
+  if (!ids.length) return;
+  playQueue(ids, 0, state.view === 'fav' ? 'المفضلة' : state.view === 'list' ? ((state.lists.find(x => x.id === state.openList) || {}).name || '') : 'كل الأغاني');
+};
+$('#btnSelect').onclick = () => setSelecting(!state.selecting);
+$('#selCancel').onclick = () => setSelecting(false);
+$('#selPlay').onclick = () => {
+  const ids = currentIds().filter(id => state.selected.has(id));
+  if (!ids.length) { toast('اختار أغاني الأول'); return; }
+  setSelecting(false);
+  playQueue(ids, 0, 'المحدد');
+};
+$('#selAdd').onclick = () => addToListSheet(Array.from(state.selected));
+$('#selDel').onclick = async () => {
+  const ids = Array.from(state.selected);
+  if (!ids.length) { toast('اختار أغاني الأول'); return; }
+  const ok = await askSheet('حذف ' + ids.length + ' أغنية', 'هتتشال من التطبيق نهائي. الملفات الأصلية على تليفونك مش هتتمسح.', 'حذف', true);
+  if (!ok) return;
+  for (const id of ids) {
+    await dbDel('tracks', id); await dbDel('blobs', id);
+    if (curId === id) { audio.pause(); audio.removeAttribute('src'); curId = null; $('#mini').classList.remove('show'); }
+  }
+  state.tracks = state.tracks.filter(t => !ids.includes(t.id));
+  for (const l of state.lists) { if (l.ids.some(x => ids.includes(x))) { l.ids = l.ids.filter(x => !ids.includes(x)); await saveList(l); } }
+  setSelecting(false);
+  if (state.view === 'lib') renderLibrary();
+  if (state.view === 'fav') renderFav();
+  if (state.view === 'list') renderListDetail();
+  refreshStorage();
+  toast('اتمسحت ' + ids.length + ' أغنية');
+};
+
+function rowClick(e) {
+  const row = e.target.closest('.row');
+  if (!row) return;
+  const lid = row.getAttribute('data-lid');
+  const id = row.getAttribute('data-id');
+  const actBtn = e.target.closest('[data-act]');
+  if (actBtn) {
+    const act = actBtn.getAttribute('data-act');
+    if (act === 'fav') toggleFav(id);
+    if (act === 'menu') songMenu(id);
+    if (act === 'lmenu') listMenu(lid);
+    return;
+  }
+  if (lid) { state.openList = lid; setView('list'); return; }
+  if (state.selecting) {
+    if (state.selected.has(id)) state.selected.delete(id); else state.selected.add(id);
+    updateSelBar();
+    if (state.view === 'lib') renderLibrary();
+    if (state.view === 'fav') renderFav();
+    if (state.view === 'list') renderListDetail();
+    return;
+  }
+  playFromRow(id);
+}
+$('#list').addEventListener('click', rowClick);
+$('#favList').addEventListener('click', rowClick);
+$('#listSongs').addEventListener('click', rowClick);
+$('#listsList').addEventListener('click', rowClick);
+
+$('#navLib').onclick = () => setView('lib');
+$('#navLists').onclick = () => setView('lists');
+$('#navFav').onclick = () => setView('fav');
+$('#navSet').onclick = () => setView('set');
+$('#btnNewList').onclick = async () => {
+  const name = await inputSheet('قائمة جديدة', '', 'مثلاً: أحلى أغاني');
+  if (!name) return;
+  await createList(name, []);
+  renderLists();
+};
+
+$('#miniInner').onclick = openPlayer;
+$('#miniPlay').onclick = (e) => { e.stopPropagation(); togglePlay(); };
+$('#pClose').onclick = () => closePlayer(false);
+$('#pPlay').onclick = togglePlay;
+$('#pNext').onclick = () => nextTrack(false);
+$('#pPrev').onclick = prevTrack;
+$('#pShuffle').onclick = () => { shuffle = !shuffle; savePrefs(); updatePlayUI(); toast(shuffle ? 'عشوائي مفتوح' : 'عشوائي مقفول'); };
+$('#pRepeat').onclick = cycleRepeat;
+$('#pRepeatLbl').onclick = cycleRepeat;
+function cycleRepeat() {
+  repeatMode = repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off';
+  savePrefs(); updatePlayUI();
+  toast(REPEAT_TXT[repeatMode]);
+}
+function togglePlay() {
+  if (!curId) {
+    const ids = currentIds();
+    if (!ids.length) { toast('استورد أغاني الأول'); return; }
+    playQueue(ids, 0, '');
+    return;
+  }
+  if (audio.paused) audio.play().catch(() => toast('مش عارف يشغل الملف ده'));
+  else audio.pause();
+}
+$('#pFav').onclick = () => { if (curId) toggleFav(curId); };
+$('#pSleep').onclick = sleepMenu;
+$('#btnSleep').onclick = sleepMenu;
+$('#pQueue').onclick = () => {
+  if (!queue.length) { toast('مفيش قائمة تشغيل'); return; }
+  openSheet('قائمة التشغيل · ' + queue.length + ' أغنية', queue.map((id, i) => {
+    const t = metaById(id);
+    return {
+      label: (i === qi ? '▶ ' : '') + (t ? t.title : '—'), icon: I.play,
+      onClick: () => { qi = i; loadCurrent(true); }
+    };
+  }));
+};
+
+$('#btnPersist').onclick = async () => {
+  const ok = await ensurePersist();
+  refreshStorage();
+  toast(ok ? 'تم تثبيت المساحة' : 'Chrome رفض التثبيت. جرب تستخدم التطبيق شوية وبعدين اضغط تاني.');
+};
+$('#btnWipe').onclick = async () => {
+  const ok = await askSheet('مسح كل الأغاني', 'هتتشال كل الأغاني والقوائم من التطبيق. الملفات الأصلية على تليفونك مش هتتمسح.', 'مسح الكل', true);
+  if (!ok) return;
+  audio.pause(); audio.removeAttribute('src'); curId = null; $('#mini').classList.remove('show');
+  await dbClear('tracks'); await dbClear('blobs'); await dbClear('lists');
+  state.tracks = []; state.lists = []; state.openList = null;
+  artURLs.forEach(u => URL.revokeObjectURL(u)); artURLs.clear();
+  setView('lib'); refreshStorage();
+  toast('اتمسح كله');
+};
+
+/* back button: never exits from the home screen */
+window.addEventListener('popstate', () => {
+  if (playerOpen) { closePlayer(true); return; }
+  if ($('#sheet').classList.contains('open')) { closeSheet(); history.pushState({ root: 1 }, ''); return; }
+  if (state.selecting) { setSelecting(false); history.pushState({ root: 1 }, ''); return; }
+  if (state.view !== 'lib') { setView('lib'); history.pushState({ root: 1 }, ''); return; }
+  history.pushState({ root: 1 }, '');
+});
+
+/* ---------------- init ---------------- */
+(async function init() {
+  $('#appName').textContent = APP_NAME;
+  $('#aboutName').textContent = APP_NAME;
+  $('#aboutVer').textContent = APP_VER;
+  document.title = APP_NAME;
+  try {
+    await openDB();
+    state.tracks = await dbAll('tracks');
+    state.lists = await dbAll('lists');
+    state.lists.sort((a, b) => a.createdAt - b.createdAt);
+  } catch (e) {
+    toast('مش قادر أفتح مساحة التخزين. اتأكد إن التطبيق مش في وضع التصفح المتخفي.');
+  }
+  history.replaceState({ root: 1 }, '');
+  setView('lib');
+  updatePlayUI();
+  refreshStorage();
+  if ('serviceWorker' in navigator) {
+    try { await navigator.serviceWorker.register('sw.js'); } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>
